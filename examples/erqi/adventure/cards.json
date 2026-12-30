@@ -1,0 +1,211 @@
+{
+  "design": {
+    "series": "二七的冒险小队",
+    "identity": "严格按参考图里的同一只三色柯基二七。橙棕脸颊、大立耳、眼角黑毛、窄白鼻梁延伸到微长的白吻、黑鼻、黑背、白胸、短白爪。保留红色围巾或红衣细节，狗的身体和爪子。四格分别使用完全不同的艺术媒介，边框也匹配各自媒介。",
+    "mode": "evolution",
+    "cards": [
+      {
+        "id": "01",
+        "title": "疾风信使",
+        "style": "anime",
+        "scene": "红围巾飞扬，斜背皮质邮包，叼着火漆信封飞跃橙黄屋瓦，晨光蓝天。",
+        "back": {
+          "title": "风暴之翼",
+          "scene": "红围巾和火漆信封仍在，邮包张开一双耀眼金色机械羽翼，纵身俯冲穿过青蓝龙卷风眼。"
+        }
+      },
+      {
+        "id": "02",
+        "title": "珊瑚潜水员",
+        "style": "toy",
+        "scene": "薄荷绿水下珊瑚礁玩具盒，黄色潜水背心，小护目镜推到额头，双爪托着珍珠贝壳，透明气泡。",
+        "back": {
+          "title": "潮汐骑士",
+          "scene": "珍珠化作胸甲宝石，珊瑚头冠、黄色贝壳重甲，踩着立体水龙卷向上冲，周围气泡如透明糖球。"
+        }
+      },
+      {
+        "id": "03",
+        "title": "花园小匠",
+        "style": "pixel",
+        "scene": "经典粗像素游戏画面，草帽，红背带裤，短爪扶着黄色洒水壶浇一棵小苗，绿草蓝天。",
+        "back": {
+          "title": "森林守卫",
+          "scene": "小苗变成参天树，草帽长出发光枝叶王冠，洒水壶流出金色光点，披叶甲守护夜色森林。"
+        }
+      },
+      {
+        "id": "04",
+        "title": "机械师",
+        "style": "mecha",
+        "scene": "额头上翻起的护目镜，黑金工作服，爪下巨大金色扳手，火星四溅的齿轮工坊。",
+        "back": {
+          "title": "雷霆机甲",
+          "scene": "扳手展开为雷电锤，背后展开黑金齿轮光环，身着厚重外骨骼腾空挥锤，蓝白电光。"
+        }
+      }
+    ]
+  },
+  "retitled": [
+    "back-04"
+  ],
+  "font": "STHeiti Medium.ttc",
+  "rendered_mode": "evolution",
+  "images": [
+    {
+      "id": "01",
+      "side": "front",
+      "title": "疾风信使",
+      "file": "fronts/01.png",
+      "source": "raw/front-01.png",
+      "cell": 1,
+      "crop": [
+        30,
+        10,
+        610,
+        590
+      ],
+      "diameter_px": 568,
+      "original_axes": [
+        568,
+        579
+      ]
+    },
+    {
+      "id": "02",
+      "side": "front",
+      "title": "珊瑚潜水员",
+      "file": "fronts/02.png",
+      "source": "raw/front-01.png",
+      "cell": 2,
+      "crop": [
+        634,
+        9,
+        1218,
+        593
+      ],
+      "diameter_px": 580,
+      "original_axes": [
+        580,
+        582
+      ]
+    },
+    {
+      "id": "03",
+      "side": "front",
+      "title": "花园小匠",
+      "file": "fronts/03.png",
+      "source": "raw/front-01.png",
+      "cell": 3,
+      "crop": [
+        11,
+        616,
+        625,
+        1230
+      ],
+      "diameter_px": 578,
+      "original_axes": [
+        578,
+        613
+      ]
+    },
+    {
+      "id": "04",
+      "side": "front",
+      "title": "机械师",
+      "file": "fronts/04.png",
+      "source": "raw/front-01.png",
+      "cell": 4,
+      "crop": [
+        622,
+        615,
+        1234,
+        1227
+      ],
+      "diameter_px": 592,
+      "original_axes": [
+        592,
+        611
+      ]
+    },
+    {
+      "id": "01",
+      "side": "back",
+      "title": "风暴之翼",
+      "file": "backs/01.png",
+      "source": "raw/back-01.png",
+      "cell": 1,
+      "crop": [
+        21,
+        8,
+        619,
+        606
+      ],
+      "diameter_px": 588,
+      "original_axes": [
+        588,
+        596
+      ]
+    },
+    {
+      "id": "02",
+      "side": "back",
+      "title": "潮汐骑士",
+      "file": "backs/02.png",
+      "source": "raw/back-01.png",
+      "cell": 2,
+      "crop": [
+        629,
+        8,
+        1227,
+        606
+      ],
+      "diameter_px": 594,
+      "original_axes": [
+        594,
+        596
+      ]
+    },
+    {
+      "id": "03",
+      "side": "back",
+      "title": "森林守卫",
+      "file": "backs/03.png",
+      "source": "raw/back-01.png",
+      "cell": 3,
+      "crop": [
+        12,
+        619,
+        618,
+        1225
+      ],
+      "diameter_px": 592,
+      "original_axes": [
+        592,
+        605
+      ]
+    },
+    {
+      "id": "04",
+      "side": "back",
+      "title": "雷霆机甲",
+      "file": "backs/04.png",
+      "source": "raw/back-01.png",
+      "cell": 4,
+      "crop": [
+        623,
+        620,
+        1231,
+        1228
+      ],
+      "diameter_px": 602,
+      "original_axes": [
+        602,
+        607
+      ]
+    }
+  ],
+  "warnings": [
+    "front 03 轮廓偏差较大 (578, 613)，检查边框"
+  ]
+}
