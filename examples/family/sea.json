@@ -1,0 +1,39 @@
+{
+  "series": "海底猜词",
+  "theme": "海洋动物英语",
+  "play": "孩子先用中文说动物名，再猜英语。翻面核对后，家长念英文，孩子从四张正面中找出来。",
+  "identity": "海底纸雕剧场，每张只有一种海洋动物，主体突出，珊瑚、水草、气泡分层。",
+  "style": "paper",
+  "mode": "flip",
+  "position": "bottom",
+  "cards": [
+    {
+      "id": "01",
+      "title": "英语怎么说",
+      "scene": "红色章鱼，腕足卷曲，青绿色海水",
+      "answer": "octopus",
+      "hint": "章鱼"
+    },
+    {
+      "id": "02",
+      "title": "英语怎么说",
+      "scene": "绿色海龟侧身游泳，花纹龟甲",
+      "answer": "sea turtle",
+      "hint": "海龟"
+    },
+    {
+      "id": "03",
+      "title": "英语怎么说",
+      "scene": "橙白条纹小丑鱼在粉色海葵间游动",
+      "answer": "clownfish",
+      "hint": "小丑鱼"
+    },
+    {
+      "id": "04",
+      "title": "英语怎么说",
+      "scene": "粉色半透明水母，靛蓝海水",
+      "answer": "jellyfish",
+      "hint": "水母"
+    }
+  ]
+}

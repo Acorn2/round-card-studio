@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -178,6 +179,126 @@ class Studio(unittest.TestCase):
         second, _ = locate(im, 2, 2)
         self.assertLess(second[1], 300)
         self.assertLess(first[3], second[1])
+
+    def test_family_examples_and_math(self):
+        folder = ROOT / "examples/family"
+        gallery = (folder / "README.md").read_text(encoding="utf-8")
+        for name in (
+            "math",
+            "sea",
+            "idioms",
+            "home",
+            "words",
+            "nature",
+            "poetry",
+            "detective",
+            "feelings",
+            "story",
+            "promise",
+        ):
+            self.assertIn(f"]({name}.png)", gallery)
+            self.assertIn(f"]({name}.json)", gallery)
+            design = read_design(folder / f"{name}.json")
+            self.assertEqual(design["mode"], "flip")
+            self.assertEqual(len(design["cards"]), 4)
+            with Image.open(folder / f"{name}.png") as im:
+                self.assertGreater(im.width, im.height)
+                im.verify()
+        for card in read_design(folder / "math.json")["cards"]:
+            a, b = map(int, card["title"].removesuffix(" = ?").split(" + "))
+            first, part, rest = map(int, card["hint"].split(" + "))
+            self.assertEqual((first, part + rest, first + part), (a, b, 10))
+            self.assertEqual(int(card["answer"]), a + b)
+
+    def test_input_comparisons(self):
+        for name in ("photo-to-cards.png", "doodle-to-cards.png"):
+            for page in ("README.md", "README.en.md", "examples/family/README.md"):
+                self.assertIn(name, (ROOT / page).read_text(encoding="utf-8"))
+            with Image.open(ROOT / "examples/family" / name) as im:
+                self.assertGreater(im.width, im.height)
+                im.verify()
+            with Image.open(ROOT / "examples/family" / name) as im:
+                self.assertFalse(im.getexif())
+
+    def test_flip_prompt_has_no_printed_fields(self):
+        self.data = read_design(ROOT / "examples/family/sea.json")
+        self.plan()
+        prompts = self.project / "prompts"
+        self.assertEqual([p.name for p in prompts.iterdir()], ["front-01.txt"])
+        prompt = (prompts / "front-01.txt").read_text(encoding="utf-8")
+        self.assertIn(self.data["theme"], prompt)
+        self.assertNotIn(self.data["play"], prompt)
+        for card in self.data["cards"]:
+            self.assertNotIn(card["answer"], prompt)
+            self.assertNotIn(card["title"], prompt)
+        for args in ([], ["--fronts-only"]):
+            self.assertIn(
+                "--font", self.run_cli("build", self.project, *args, ok=False).stderr
+            )
+        self.run_cli("build", self.project, "--retitle", "front-01", ok=False)
+
+    def test_invalid_flip(self):
+        for key, val in (
+            ("theme", ""),
+            ("play", None),
+            ("position", "left"),
+            ("layout", "label"),
+            ("answer", ""),
+            ("hint", "two\nlines"),
+        ):
+            self.data = read_design(ROOT / "examples/family/math.json")
+            obj = self.data["cards"][0] if key in ("answer", "hint") else self.data
+            obj[key] = val
+            self.plan(ok=False)
+        self.assertFalse(self.project.exists())
+
+    def test_flip_roundtrip(self):
+        # Use any available TrueType font with ASCII text for portable CI.
+        from PIL import ImageFont
+
+        try:
+            font = ImageFont.truetype(
+                os.environ.get("CARD_FONT", "DejaVuSans.ttf"), 48
+            ).path
+        except OSError:
+            self.skipTest("Set CARD_FONT to exercise local typesetting")
+        self.data.update(
+            mode="flip",
+            series="Quiz",
+            theme="Math",
+            play="Try it",
+            cards=[
+                {"id": k, "scene": k, "title": "1 + 2", "answer": "3", "hint": "2 + 1"}
+                for k in ("20", "03")
+            ],
+        )
+        self.plan()
+        sheet(self.project / "raw/front-01.png", ["red", "blue"])
+        self.run_cli("build", self.project, "--fronts-only", "--font", font)
+        self.assertFalse((self.project / "renders/001/backs").exists())
+        self.run_cli("build", self.project, "--font", font)
+        out = self.project / "renders/002"
+        data = json.loads((out / "cards.json").read_text(encoding="utf-8"))
+        self.assertEqual(
+            [i["file"] for i in data["images"]],
+            ["fronts/20.png", "fronts/03.png", "backs/20.png", "backs/03.png"],
+        )
+        for key in ("20", "03"):
+            with (
+                Image.open(out / f"fronts/{key}.png") as front,
+                Image.open(out / f"backs/{key}.png") as back,
+            ):
+                self.assertEqual(front.getpixel((512, 512)), back.getpixel((512, 260)))
+                self.assertEqual(
+                    front.getchannel("A").tobytes(), back.getchannel("A").tobytes()
+                )
+        self.data["cards"][0]["hint"] = "long" * 50
+        (self.project / "design.json").write_text(json.dumps(self.data))
+        self.assertIn(
+            "文字过长",
+            self.run_cli("build", self.project, "--font", font, ok=False).stderr,
+        )
+        self.assertFalse((self.project / "renders/003").exists())
 
     def test_attribute_and_label_require_font(self):
         self.data.update(mode="attributes", layout="label")

@@ -1,5 +1,6 @@
 """Locate a filled disc around each intended grid centre without stretching it."""
 
+import math
 from functools import lru_cache
 from statistics import median
 
@@ -102,8 +103,8 @@ def normalize(im, pixel=False):
     return result
 
 
-def draw_text(draw, font_path, value, x, y, width, height, color, stroke=0):
-    for size in range(height, 25, -2):
+def draw_text(draw, font_path, value, x, y, width, height, color, stroke=0, minimum=26):
+    for size in range(height, minimum - 1, -2):
         font = ImageFont.truetype(str(font_path), size)
         left, top, right, bottom = draw.textbbox((0, 0), value, font=font)
         if right - left <= width and bottom - top <= height:
@@ -127,6 +128,82 @@ def label(face, card, font):
     )
     draw_text(draw, font, card["title"], 512, 816, 544, 88, GOLD)
     face.putalpha(mask())
+
+
+def palette(design, card):
+    return {
+        "paper": ("#005271", "#86ecde"),
+        "ink": ("#7f3024", "#ffca77"),
+        "toy": ("#372475", "#bcb6ff"),
+        "crayon": ("#185041", "#ffd875"),
+    }.get(card.get("style", design.get("style")), (NAVY, GOLD))
+
+
+def question(face, design, card, font):
+    ink, accent = palette(design, card)
+    y = 160 if design.get("position") == "top" else 864
+    draw = ImageDraw.Draw(face)
+    draw.ellipse((4, 4, 1019, 1019), outline=ink, width=14)
+    draw.ellipse((18, 18, 1005, 1005), outline=accent, width=5)
+    draw.rounded_rectangle(
+        (202, y - 70, 822, y + 70), 70, fill=ink, outline="#fff8e6", width=6
+    )
+    draw.ellipse((224, y - 50, 324, y + 50), fill=accent)
+    draw_text(draw, font, card["id"], 274, y, 88, 52, ink, 1)
+    draw_text(draw, font, card["title"], 559, y, 448, 82, "#fff8e6", 2, minimum=52)
+    face.putalpha(mask())
+
+
+def thumbnail(face):
+    """Preserve the whole scene before the question is typeset."""
+    return face.resize((280, 280), Image.Resampling.LANCZOS)
+
+
+def flip_face(icon, design, card, font):
+    ink, accent = palette(design, card)
+    cream = "#fff9e9"
+    face = Image.new("RGBA", (SIZE, SIZE), ink)
+    draw = ImageDraw.Draw(face)
+    draw.ellipse((16, 16, 1007, 1007), outline=accent, width=6)
+    draw.ellipse((62, 62, 961, 961), fill=cream)
+    for i in range(60):
+        angle = math.tau * i / 60
+        x, y = 512 + 470 * math.cos(angle), 512 + 470 * math.sin(angle)
+        r = 8 if i % 5 == 0 else 4
+        draw.ellipse((x - r, y - r, x + r, y + r), fill=accent)
+    draw.ellipse((360, 108, 664, 412), fill=ink)
+    face.alpha_composite(icon, (372, 120))
+    for x, y, r in [(272, 305, 36), (752, 305, 36), (320, 224, 15), (704, 224, 15)]:
+        draw.polygon(
+            [
+                (x, y - r),
+                (x + r * 0.25, y - r * 0.25),
+                (x + r, y),
+                (x + r * 0.25, y + r * 0.25),
+                (x, y + r),
+                (x - r * 0.25, y + r * 0.25),
+                (x - r, y),
+                (x - r * 0.25, y - r * 0.25),
+            ],
+            fill=ink,
+        )
+    draw_text(draw, font, card["answer"], 512, 524, 810, 150, ink, 3, minimum=64)
+    draw.rounded_rectangle((362, 633, 662, 645), 6, fill=accent)
+    draw_text(draw, font, card["hint"], 512, 715, 722, 76, ink, 1, minimum=52)
+    draw.rounded_rectangle((298, 796, 726, 888), 46, fill=ink)
+    draw_text(
+        draw,
+        font,
+        design["series"] + "  ·  " + card["id"],
+        512,
+        842,
+        390,
+        48,
+        cream,
+        minimum=36,
+    )
+    face.putalpha(mask())
+    return face
 
 
 def retitle(face, card, font):

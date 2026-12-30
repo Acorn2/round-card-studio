@@ -1,4 +1,4 @@
 interface:
   display_name: "圆卡工坊"
-  short_description: "用照片或创意生成多画风圆卡，配对进化背面并导出透明单图"
-  default_prompt: "请用 $round-card-studio 把我的参考图做成四种画风的双面进化圆卡。"
+  short_description: "从兴趣、照片或涂鸦出发，制作亲子问答、家务接力或角色进化圆卡"
+  default_prompt: "请用 $round-card-studio 做四张海洋动物英语圆卡，正面看图猜词，背面揭晓英文和中文，附亲子玩法。"

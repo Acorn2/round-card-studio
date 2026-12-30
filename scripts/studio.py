@@ -8,7 +8,18 @@ import sys
 import tempfile
 from pathlib import Path
 
-from artwork import attribute_face, label, load_png, locate, normalize, preview, retitle
+from artwork import (
+    attribute_face,
+    flip_face,
+    label,
+    load_png,
+    locate,
+    normalize,
+    preview,
+    question,
+    retitle,
+    thumbnail,
+)
 from design import plan, read_design, sheets
 
 
@@ -18,9 +29,10 @@ def build(project, fronts_only=False, font=None, titles=()):
     allowed = {f"front-{c['id']}" for c in d["cards"]}
     if mode in ("evolution", "custom"):
         allowed.update(f"back-{c['id']}" for c in d["cards"])
-    if set(titles) - allowed or (titles and d.get("layout") == "label"):
+    local_text = d.get("layout") == "label" or d["mode"] == "flip"
+    if set(titles) - allowed or (titles and local_text):
         raise ValueError("指定的重排标题目标不存在或不是完整卡面")
-    if (d.get("layout") == "label" or mode == "attributes" or titles) and not font:
+    if (local_text or mode == "attributes" or titles) and not font:
         raise ValueError("请用 --font 指定支持所需字符的字体文件")
     size_mm = d.get("diameter_mm", 45)
     limit = math.ceil(size_mm * 300 / 25.4)
@@ -33,6 +45,7 @@ def build(project, fronts_only=False, font=None, titles=()):
         stage = Path(tmp)
         fronts = []
         backs = []
+        icons = {}
         for side in ["front"] if mode == "front" else ["front", "back"]:
             target = stage / (side + "s")
             target.mkdir()
@@ -63,7 +76,11 @@ def build(project, fronts_only=False, font=None, titles=()):
                     if digest in seen:
                         raise ValueError(f"{side} {key} 与 {seen[digest]} 图片重复")
                     seen[digest] = f"{side} {key}"
-                    if d.get("layout") == "label" and key != "shared":
+                    if d["mode"] == "flip":
+                        if mode == "flip":
+                            icons[key] = thumbnail(face)
+                        question(face, d, card, font)
+                    elif d.get("layout") == "label" and key != "shared":
                         label(face, card, font)
                     if f"{side}-{key}" in titles:
                         retitle(face, card, font)
@@ -83,19 +100,22 @@ def build(project, fronts_only=False, font=None, titles=()):
                             "original_axes": dims,
                         }
                     )
-        if mode == "attributes":
+        if mode in ("attributes", "flip"):
             for card in d["cards"]:
                 file = stage / "backs" / f"{card['id']}.png"
-                face = attribute_face(card, font)
+                if mode == "flip":
+                    face = flip_face(icons.pop(card["id"]), d, card, font)
+                else:
+                    face = attribute_face(card, font)
                 face.save(file, dpi=(face.width * 25.4 / size_mm,) * 2)
                 backs.append(file)
                 log.append(
                     {
                         "id": card["id"],
                         "side": "back",
-                        "title": card["title"],
+                        "title": card["answer"] if mode == "flip" else card["title"],
                         "file": str(file.relative_to(stage)),
-                        "source": "stats",
+                        "source": "answer" if mode == "flip" else "stats",
                     }
                 )
         columns = min(4, math.ceil(math.sqrt(len(fronts))))
@@ -105,7 +125,7 @@ def build(project, fronts_only=False, font=None, titles=()):
             paired = backs * len(fronts) if mode == "shared" else backs
             preview(
                 [p for pair in zip(fronts, paired, strict=True) for p in pair],
-                2,
+                4 if mode == "flip" and len(fronts) >= 4 else 2,
                 stage / "preview-pairs.png",
                 tile=330,
             )

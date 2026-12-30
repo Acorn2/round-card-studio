@@ -6,6 +6,8 @@ import re
 from pathlib import Path
 
 STYLES = {
+    "paper": "叠纸剧场，手剪纸边与纤维，纸层间有细腻阴影，饱和撞色",
+    "crayon": "蜡笔绘本，油画棒颗粒与柔和纸纹，明亮日光，温暖大色块",
     "anime": "热血动漫；锐利墨线，赛璐璐色块，强透视动作，速度线与闪电切面边框",
     "toy": "3D 潮玩；软胶玩具微缩场景，柔光箱，实体模型接缝，圆润亮面塑料框，拒绝平面描边",
     "mecha": "机甲黑金；黑钛装甲，金属倒角与金色精雕，细致液压结构，电影级轮廓光与机械齿框",
@@ -17,7 +19,7 @@ STYLES = {
     "fantasy": "奇幻魔法；透明水晶，流动星辉，冷暖魔法光，宝石藤蔓环",
     "realistic": "写实幻想；精细毛皮，浅景深，空气透视，金属浮雕与自然纹理边缘",
 }
-MODES = ("front", "shared", "evolution", "custom", "attributes")
+MODES = ("front", "shared", "evolution", "custom", "attributes", "flip")
 
 
 def required(obj, *fields):
@@ -42,8 +44,15 @@ def read_design(path):
         raise ValueError("diameter_mm 超出范围")
     if not isinstance(d.get("cards"), list) or not d["cards"]:
         raise ValueError("cards 不能为空")
-    if "style" in d:
-        required(d, "style")
+    for key in ("theme", "play", "style"):
+        if key in d:
+            required(d, key)
+    if d["mode"] == "flip":
+        required(d, "theme", "play")
+        if "layout" in d:
+            raise ValueError("flip 自带题签，请省略 layout")
+        if d.get("position", "bottom") not in ("top", "bottom"):
+            raise ValueError("题签 position 应为 top 或 bottom")
     if d["mode"] == "shared":
         required(d.get("shared"), "scene")
         if "style" in d["shared"]:
@@ -60,6 +69,11 @@ def read_design(path):
             required(card.get("back"), "title", "scene")
             if "style" in card["back"]:
                 required(card["back"], "style")
+        if d["mode"] == "flip":
+            required(card, "answer", "hint")
+            for key in ("title", "answer", "hint"):
+                if len(card[key].splitlines()) != 1 or card[key] != card[key].strip():
+                    raise ValueError(f"{key} 须为无首尾空白的单行文字")
         if d["mode"] == "attributes":
             required(card, "stats")
     return d
@@ -67,7 +81,7 @@ def read_design(path):
 
 def sheets(d, side):
     if side == "back":
-        if d["mode"] in ("front", "attributes"):
+        if d["mode"] in ("front", "attributes", "flip"):
             return
         if d["mode"] == "shared":
             yield "back-shared", [dict(d["shared"], id="shared", title="")]
@@ -106,11 +120,13 @@ def brief(d, side, cards):
             "完整外圈不碰边，耳朵道具不出圈。不出现说明文字、外部标题及额外角色。角色占直径约 70%。"
         ),
     ]
+    if "theme" in d:
+        lines.append("创作主题：" + d["theme"])
     shared = cards[0]["id"] == "shared"
     if shared:
         lines.append("全套通用背面。旋转对称徽章，不透露单卡身份，无编号无字。")
     else:
-        lines.append("角色参考图锁定外观。全套共性：" + d["identity"])
+        lines.append("如有参考图，锁定角色外观。全套共性：" + d["identity"])
         if side == "back":
             lines.append(
                 "必须以对应的已审核正面作参考，保留身份、编号、位置与造型线索。"
@@ -119,7 +135,12 @@ def brief(d, side, cards):
                 lines.append(
                     "进化背面：道具升级、变换姿态、扩大场景，保留职业线索，不能只换色。"
                 )
-        if d.get("layout") == "label":
+        if d["mode"] == "flip":
+            position = "顶部" if d.get("position") == "top" else "底部"
+            lines.append(
+                f"严禁画文字、数字、题签或答案。{position} 22% 仅铺背景，关键线索避开这块区域。"
+            )
+        elif d.get("layout") == "label":
             lines.append(
                 "不得画任何文字和数字，顶部 14% 和底部 24% 给后期徽章、标题留空间。"
             )
@@ -132,7 +153,7 @@ def brief(d, side, cards):
         location = "居中" if count == 1 else ["左上", "右上", "左下", "右下"][pos]
         label = (
             ""
-            if shared or d.get("layout") == "label"
+            if shared or d["mode"] == "flip" or d.get("layout") == "label"
             else f"编号 {c['id']}，标题「{c['title']}」。"
         )
         lines.append(f"{location}：{label}{STYLES.get(style, style)}。{c['scene']}")
